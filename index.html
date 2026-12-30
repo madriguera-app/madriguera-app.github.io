@@ -126,6 +126,7 @@ dialog{border:0;border-radius:24px;padding:20px;width:min(520px,calc(100% - 24px
 .cvv{position:sticky;top:-20px;z-index:1;background:var(--bg);margin-inline:-20px;padding:4px 20px}.cvv svg{display:block;width:min(210px,70%);margin:auto}.cvv svg svg{width:auto}.cvo{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.cvo button{background:#e9cfae;color:#32190f;border-radius:14px;padding:6px 2px;font-size:13px;font-weight:700;line-height:1.2;overflow-wrap:anywhere}.cvo svg{display:block;width:100%;height:54px}.cvo button[aria-pressed=true]{outline:4px solid var(--ink);outline-offset:-3px}
 .rcd{display:flex;justify-content:center;align-items:flex-end;gap:8px;background:#3a1b11;border-radius:20px;padding:18px 12px 0;border-bottom:12px solid #a9754a}.rcd svg{width:120px;height:120px}
 .chi{display:flex;flex-wrap:wrap;gap:8px}.chi button{background:var(--card);border-radius:14px;min-height:46px;padding:8px 14px;font-weight:700;text-align:left}.chi small{display:block;font-weight:500;color:var(--soft);max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chi button[aria-pressed=true]{background:var(--earth);color:#fff}
+.chi.med{margin:8px 0}.chi.med{gap:6px}.chi.med button{padding:8px 10px;font-size:14px}
 .gus{display:flex;flex-wrap:wrap;gap:8px}.gus button{background:var(--card);border-radius:16px;min-width:74px;min-height:74px;padding:6px 10px;font-size:14px;font-weight:700;display:grid;justify-items:center;align-content:center;gap:2px}.gus svg{width:40px;height:42px;opacity:.55}.gus span{font-size:32px;line-height:42px}.gus button[aria-pressed=true]{outline:4px solid var(--ink);outline-offset:-4px;background:light-dark(#ffe3a6,#6b4a12)}.gus button[aria-pressed=true] svg{opacity:1}
 #dlg details.card summary{margin:0;display:flex;justify-content:space-between;align-items:center;min-height:32px;font-size:18px;list-style:none;cursor:pointer}#dlg details.card summary::-webkit-details-marker{display:none}#dlg details.card summary .soft::after{content:' ▾'}#dlg details[open].card summary{margin-bottom:10px}#dlg details.card .li{background:var(--bg)}
 .est{display:grid;grid-template-columns:repeat(3,1fr);row-gap:14px;background:#3a1b11;color:#fff;border-radius:20px;padding:14px 10px 18px}.est>*{border-bottom:9px solid #a9754a;box-shadow:0 5px 0 #7a4a30;padding:6px 4px 4px;min-height:112px;display:grid;align-content:end;justify-items:center;gap:2px;font-size:14px;line-height:1.15;font-weight:500;text-align:center;color:#fff;overflow-wrap:anywhere}.est svg{width:min(78px,100%);filter:drop-shadow(0 0 1px #fff8)}
@@ -418,7 +419,7 @@ let dicho='';const aviso=t=>{if(t==dicho)return;dicho=t;const n=document.getElem
 const save=async(c,id,d,rep)=>{if(fin)throw{code:'revoked'};anota(c,id,d,rep);w[c+'/'+id]=++seq;put(c,id,d===null?null:D[c][id]&&!rep?mezcla(D[c][id],d):d);cache();emit(c);vaciar().then(()=>dicho==SINRED&&pull(),e=>e.code=='unavailable'?aviso(SINRED):pull())};
 const db={doc:p=>{const[c,id]=p.split('/');return{set:v=>save(c,id,v),update:v=>save(c,id,v),delete:()=>save(c,id,null)}},collection:c=>({onSnapshot(f){L.push({c,f});if(ok||Object.keys(D[c]).length)setTimeout(()=>f(snap(c)))}})};
 /* Si hay una versión nueva publicada, recarga sola cuando nadie está usando un formulario. */
-const V='09e04bcf79';let vt=0;const nueva=async()=>{if(document.hidden||Date.now()-vt<6e4)return;vt=Date.now();try{const h=await(await fetch(location.pathname,{cache:'no-store'})).text(),v=(h.match(/const V='([0-9a-f]{10})'/)||[])[1];if(!v||v==V||sessionStorage.getItem('mad-v')==v)return;const ir=()=>{if(document.querySelector('dialog[open]')||/INPUT|SELECT/.test(document.activeElement?.tagName)||!document.getElementById('rush')?.hidden||!document.getElementById('v-wiz')?.hidden)return setTimeout(ir,5000);sessionStorage.setItem('mad-v',v);location.reload()};ir()}catch{}};
+const V='fcc2b9c9ef';let vt=0;const nueva=async()=>{if(document.hidden||Date.now()-vt<6e4)return;vt=Date.now();try{const h=await(await fetch(location.pathname,{cache:'no-store'})).text(),v=(h.match(/const V='([0-9a-f]{10})'/)||[])[1];if(!v||v==V||sessionStorage.getItem('mad-v')==v)return;const ir=()=>{if(document.querySelector('dialog[open]')||/INPUT|SELECT/.test(document.activeElement?.tagName)||!document.getElementById('rush')?.hidden||!document.getElementById('v-wiz')?.hidden)return setTimeout(ir,5000);sessionStorage.setItem('mad-v',v);location.reload()};ir()}catch{}};
 document.addEventListener('visibilitychange',nueva);setInterval(nueva,3e5);setTimeout(nueva,3000);
 setInterval(()=>{if(Date.now()-ult>=(Date.now()-uso<9e4?4500:25000))pull()},1500);document.addEventListener('visibilitychange',pull);addEventListener('online',pull);addEventListener('DOMContentLoaded',pull);
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
@@ -594,6 +595,88 @@ const fra=q=>{const w=Math.floor(q),f={.25:'¼',.5:'½',.75:'¾'}[q-w]||'';retur
 /* receta propia: si no se cambian las porciones, se ve la cantidad tal como la escribieron */
 const cantP=(q,u,f,ent)=>{const v=q*f;if(!q)return'';if(u=='g'||u=='ml'){const y=f==1?v:v<20?Math.max(1,Math.round(v)):v<100?Math.round(v/5)*5:Math.round(v/10)*10;return y>=1000?dec(y/1000)+(u=='g'?' kg':' L'):dec(y)+' '+u}const y=ent&&f!=1?Math.max(1,Math.round(v)):Math.max(.25,Math.round(v*4)/4);return(f==1&&Math.abs(y-v)>.01?dec(v):fra(y))+plu(u,y)};
 const cantC=y=>!y.q?'':y.tx===undefined||!y.k.startsWith('x_')||y.u=='g'||y.u=='ml'?cant(y.q,y.u,1):/^(taza|cucharad|vaso|pizca)/.test(y.u)?(z=>fra(z)+plu(y.u,z))(Math.ceil(y.q*4-1e-6)/4):(z=>z+plu(y.u,z))(Math.ceil(y.q-1e-6));
+/* medidas: gramos por mililitro (L = líquido, va en ml). Taza de 250 ml, cucharada de 15, cucharadita de 5. Vale el nombre más largo que coincida al principio. */
+const DENS=[...`harina .5
+harina integral .5
+harina de almendras .4
+harina de maiz .6
+polenta .6
+semola .69
+maicena .47
+fecula .47
+almidon .47
+azucar .84
+azucar impalpable .5
+azucar negra .9
+azucar rubia .9
+azucar mascabo .9
+cacao .36
+avena .47
+pan rallado .47
+queso rallado .42
+muzzarella .48
+mozzarella .48
+queso crema .96
+ricota .96
+manteca .95
+manteca de mani 1.14
+yogur .96
+dulce de leche 1.3
+leche condensada 1.32
+leche en polvo .47
+miel 1.42
+mermelada 1.38
+mayonesa .95
+mostaza 1.04
+tahini 1.08
+sesamo .6
+nueces .48
+almendras .6
+pasas .63
+pasas de uva .63
+chips de chocolate .72
+coco rallado .3
+arroz .84
+arroz cocido .7
+quinoa .75
+cuscus .8
+lentejas .8
+garbanzos cocidos .7
+porotos negros cocidos .7
+porotos blancos cocidos .7
+porotos cocidos .7
+arvejas .6
+choclo en grano .64
+aceitunas .6
+fideos cortos .42
+levadura seca .62
+levadura instantanea .62
+polvo de hornear .8
+bicarbonato 1.2
+sal 1.2
+leche L
+leche de coco L
+crema L
+crema de leche L
+aceite L
+agua L
+vinagre L
+salsa de tomate L
+salsa de soja L
+pure de tomate L
+jugo L
+vino L
+caldo L`.split('\n')].map(l=>{const i=l.lastIndexOf(' ');return[sing(l.slice(0,i)),l.slice(i+1)]}).sort((a,b)=>b[0].length-a[0].length);
+const DEN=new Map,dens=n=>{if(!DEN.has(n)){const x=sing(n);DEN.set(n,DENS.find(([y])=>x==y||x.startsWith(y+' '))?.[1]||'')}return DEN.get(n)};
+const ML={taza:250,cucharada:15,cucharadita:5},pesoR=v=>v<5?Math.round(v*2)/2||.5:v<20?Math.round(v):v<100?Math.round(v/5)*5:Math.round(v/10)*10,pesoT=(v,u)=>{v=pesoR(v);return v>=1000?dec(v/1000)+(u=='g'?' kg':' L'):dec(v)+' '+u};
+/* un volumen en tazas, cucharadas y cucharaditas, con el menor error que se pueda medir */
+const volT=v=>{const cd=x=>{x=x<2?Math.round(x*4)/4:Math.round(x*2)/2;return fra(x)+plu('cucharada',x)};if(v<12.5){const x=Math.max(.25,v<5?Math.round(v/5*4)/4:Math.round(v/5*2)/2);return fra(x)+plu('cucharadita',x)}if(v<58)return cd(v/15);
+ const t=Math.round(v/62.5)/4;if(Math.abs(t*250-v)<=Math.max(4.7,v*.06))return fra(t)+plu('taza',t);const b=Math.max(.25,Math.floor(v/62.5)/4),c=Math.max(1,Math.round((v-b*250)/15));return fra(b)+plu('taza',b)+' + '+c+plu('cucharada',c)};
+let med='';try{med=localStorage.getItem('mad-med')||''}catch{}
+/* m: '' como está escrita, 'g' gramos y ml, 't' tazas y cucharadas. Lo que no se puede convertir (carnes, unidades) queda igual. */
+const medida=(g,f,m)=>{const u=g.tx??g.u,q=g.q*f,d=dens(g.nt||g.n);if(!q||!d||!m)return null;if(m=='t')return u=='ml'?volT(q):u=='g'&&d!='L'?volT(q/d):null;return!ML[u]?null:d=='L'?pesoT(q*ML[u],'ml'):pesoT(q*ML[u]*d,'g')};
+/* para comprar: lo escrito en tazas o cucharadas pasa a gramos o ml, así se suma con lo demás */
+const compra=g=>{const d=ML[g.tx]&&dens(g.nt);return d?{...renglon((d=='L'?g.q*ML[g.tx]:g.q*ML[g.tx]*d).toFixed(1)+(d=='L'?' ml':' g')+' de '+g.nt),nt:g.nt}:g};
 const MIAS=new WeakMap,propia=id=>{const v=S.family?.[id];if(!v?.n||!/^r_/.test(id))return null;if(!MIAS.has(v)){const l=(Array.isArray(v.ing)?v.ing:[]).map(t=>renglon(String(t)));MIAS.set(v,{id,n:String(v.n),em:String(v.em||'🍽️'),g:'De la familia',min:+v.min||0,por:+v.por||4,ing:l.filter(x=>x.q||!x.bas),b:l.filter(x=>!x.q&&x.bas).map(x=>x.nt.toLowerCase()).join(', '),p:(Array.isArray(v.p)?v.p:[]).map(String)})}return MIAS.get(v)};
 const propias=()=>Object.keys(S.family||{}).filter(i=>/^r_/.test(i)).map(propia).filter(Boolean).sort((a,b)=>a.n.localeCompare(b.n)),rk=x=>x.id||slug(x.n),RSL=new Map(REC.map(x=>[rk(x),x])),porK=k=>propia(k)||RSL.get(k);
 const gus=()=>S.family?.gustos||{},fav=x=>!!gus().f?.[rk(x)],gustaA=x=>chicos().filter(k=>gus().g?.[rk(x)]?.[k.id]),aTodos=x=>!!chicos().length&&gustaA(x).length==chicos().length;
@@ -604,9 +687,9 @@ const dec=n=>String(Math.round(n*100)/100).replace('.',',');
 const cant=(q,u,buy)=>{if(u=='g'||u=='ml'){const s=buy?(q<50?10:50):q<100?5:10;q=buy?Math.ceil(q/s-1e-6)*s:Math.max(s,Math.round(q/s)*s);return q>=1000?dec(q/1000)+(u=='g'?' kg':' L'):q+' '+u}
  const s=buy||u=='e'?1:u=='p'?.25:.5;q=buy?Math.ceil(q-1e-6):Math.max(s,Math.round(q/s)*s);const w=Math.floor(q),fr={.25:'¼',.5:'½',.75:'¾'}[q-w]||'';return(w||'')+(w&&fr?' ':'')+fr};
 const comprar=g=>(g.n+(g.q?': '+cantC(g):'')).slice(0,60);
-const semana=()=>{const m={},b=new Set,suelta=[];let n=0;for(let i=0;i<7;i++){const v=S.menu[add(wk,i)],x=recOf(v);if(v?.dish)n++;if(x){const f=factor(v,x);x.ing.forEach(g=>{if(g.bas){b.add(g.nt.toLowerCase());return}const o=m[g.k]=m[g.k]||{...g,q:0,de:[]};o.q+=g.q*f;o.de.push(cap(DAYS[i]).slice(0,3))});x.b.split(',').forEach(y=>b.add(y.trim()))}if(v?.ing)v.ing.split(',').map(y=>y.trim()).filter(Boolean).forEach(y=>suelta.push([y,cap(DAYS[i]).slice(0,3)]))}return{m:Object.values(m),b:[...b].filter(Boolean),suelta,n}};
+const semana=()=>{const m={},b=new Set,suelta=[];let n=0;for(let i=0;i<7;i++){const v=S.menu[add(wk,i)],x=recOf(v);if(v?.dish)n++;if(x){const f=factor(v,x);x.ing.forEach(g=>{if(g.bas){b.add(g.nt.toLowerCase());return}g=compra(g);const o=m[g.k]=m[g.k]||{...g,q:0,de:[]};o.q+=g.q*f;o.de.push(cap(DAYS[i]).slice(0,3))});x.b.split(',').forEach(y=>b.add(y.trim()))}if(v?.ing)v.ing.split(',').map(y=>y.trim()).filter(Boolean).forEach(y=>suelta.push([y,cap(DAYS[i]).slice(0,3)]))}return{m:Object.values(m),b:[...b].filter(Boolean),suelta,n}};
 const pasos=(w,q,d)=>`<div class="ppl">${[['ad','Adultos'],['ni','Niños']].map(([k,l])=>`<div><span>${l}</span><button type="button" class="ic" data-a="ppl" data-w="${k}" data-n="-1" ${d?`data-d="${d}"`:''} aria-label="Un ${k=='ad'?'adulto':'niño'} menos">−</button><b>${q[k]}</b><button type="button" class="ic" data-a="ppl" data-w="${k}" data-n="1" ${d?`data-d="${d}"`:''} aria-label="Un ${k=='ad'?'adulto':'niño'} más">+</button></div>`).join('')}</div>`;
-const recHtml=(x,v)=>{const f=factor(v,x);return`<p class="soft">${e(x.g)}${x.min?` · ${x.min} minutos`:''}${x.id?` · escrita para ${x.por} ${x.por==1?'porción':'porciones'}`:''}</p>${x.ing.length||x.b?`<div><h3>Ingredientes para ${gente(quien(v))}</h3><ul class="ing">${x.ing.map(g=>`<li><span>${e(g.nt||g.n)}</span><b>${x.id?cantP(g.q,g.tx,f,g.u=='e'):cant(g.q*f,g.u)}</b></li>`).join('')}</ul>${x.b?`<p class="soft">Además: ${e(x.b)}.</p>`:''}</div>`:''}${x.p.length?`<div><h3>Preparación</h3><ol class="prep">${x.p.map(p=>`<li>${e(p)}</li>`).join('')}</ol></div>`:''}`};
+const recHtml=(x,v)=>{const f=factor(v,x);return`<p class="soft">${e(x.g)}${x.min?` · ${x.min} minutos`:''}${x.id?` · escrita para ${x.por} ${x.por==1?'porción':'porciones'}`:''}</p>${x.ing.length||x.b?`<div><h3>Ingredientes para ${gente(quien(v))}</h3>${x.ing.some(g=>medida(g,1,'t')||medida(g,1,'g'))?`<div class="chi med" role="group" aria-label="Medidas">${[...(x.id?[['','Original']]:[]),['g','Gramos'],['t','Tazas y cucharadas']].map(([m,t])=>`<button type="button" data-a="med" data-v="${m}" aria-pressed="${med==m||!x.id&&!med&&m=='g'}">${t}</button>`).join('')}</div>`:''}<ul class="ing">${x.ing.map(g=>`<li><span>${e(g.nt||g.n)}</span><b>${medida(g,f,med)||(x.id?cantP(g.q,g.tx,f,g.u=='e'):cant(g.q*f,g.u))}</b></li>`).join('')}</ul>${med&&x.ing.some(g=>medida(g,1,med))?`<p class="soft">Medidas aproximadas, con taza de 250 ml.${med=='t'?' Lo que no va en taza queda en gramos.':''}</p>`:''}${x.b?`<p class="soft">Además: ${e(x.b)}.</p>`:''}</div>`:''}${x.p.length?`<div><h3>Preparación</h3><ol class="prep">${x.p.map(p=>`<li>${e(p)}</li>`).join('')}</ol></div>`:''}`};
 /* rx: lo abierto en el recetario. d=día del menú (o vacío), k=receta, q=búsqueda, f=filtro, v=cuántos comen, solo para mirar */
 let rx={};const pinD=(h,arriba)=>{const D_=$('dlg'),a=D_.open&&D_.contains(document.activeElement)&&document.activeElement.dataset.a?Object.entries(document.activeElement.dataset).map(([k,v])=>`[data-${k}="${CSS.escape(v)}"]`).join(''):'',y=arriba||!D_.open?0:D_.scrollTop;D_.innerHTML=h;if(!D_.open)D_.showModal();D_.scrollTop=y;(!arriba&&a&&D_.querySelector(a)||D_.querySelector('.x')).focus({preventScroll:true})};
 const cab=(t,s,em)=>`<div class="row" style="flex-wrap:nowrap">${em?`<span style="font-size:44px;line-height:1">${e(em)}</span>`:''}<div class="grow">${s?`<p class="soft">${s}</p>`:''}<h2 style="overflow-wrap:anywhere">${t}</h2></div><button type="button" class="x" data-a="close" aria-label="Cerrar">×</button></div>`;
@@ -992,9 +1075,10 @@ mon(d){const[y,m]=cm.split('-').map(Number);cm=key(new Date(y,m-1+ +d.n,1)).slic
 ev(d){const v=S.events[d.id]||{title:'',date:d.d||cd,time:'',kid:'',rep:'n',cd:false},id=d.id||uid();form(d.id?'Editar plan':'Nuevo plan',[{n:'title',l:'Qué',v:v.title,req:1,x:'maxlength="50"'},{n:'date',l:'Fecha',t:'date',v:v.date,req:1},{n:'time',l:'Hora, opcional',t:'time',v:v.time},{n:'kid',l:'De quién',v:v.kid||'',opts:[['','Familia'],...kids().map(k=>[k.id,e(k.name)])]},{n:'rep',l:'Se repite',v:v.rep||'n',opts:[['n','No'],['s','Cada semana'],['a','Cada año']]},{n:'cd',l:'Cuenta regresiva',v:v.cd?'1':'0',opts:[['1','Mostrar'],['0','No']]}],r=>{put('events',id,{...r,cd:r.cd=='1'});cd=r.date;cm=r.date.slice(0,7)},d.id?{del:()=>del('events',d.id)}:{})},
 wk(d){wk=add(wk,7*d.n);draw()},
 recet(){elegir('',{q:'',f:''})},rVer(d){ficha({k:d.r,dias:0},1)},rLista(){elegir(rx.d)},rFil(d){elegir(rx.d,{f:d.f,igual:1})},rDias(){ficha({dias:1});$('dlg').querySelector('.chi [data-a=rDia]')?.focus()},
+med(d){med=d.v;try{localStorage.setItem('mad-med',med)}catch{}ficha()},
 rFav(){const x=porK(rx.k);put('family','gustos',{f:{[rk(x)]:fav(x)?null:1}});ficha()},rGus(d){const x=porK(rx.k);put('family','gustos',{g:{[rk(x)]:{[d.k]:gus().g?.[rk(x)]?.[d.k]?null:1}}});ficha()},
 rDia(d){const x=porK(rx.k);if(!x)return;put('menu',d.d,{dish:x.n,ing:'',rid:x.id||null,...(rx.v&&!rx.d?rx.v:{})});ding(660);if(rx.d)ficha({},1);else{$('dlg').close();toast(x.n+': '+long(d.d).toLowerCase()+'.')}},
-rShop(){const x=porK(rx.k),f=factor(rx.v,x);let n=0;x.ing.filter(g=>!g.bas).forEach(g=>{const id=('c_'+rk(x)).slice(0,38)+'_'+g.k.slice(0,40),t=comprar({...g,q:g.q*f}),y=S.shop[id];if(y&&!y.done&&y.t==t)return;n++;put('shop',id,{t,cat:GON[g.g],done:false})});toast(n?(n==1?'1 cosa':n+' cosas')+' en la lista de compras':'Ya estaba en la lista de compras')},
+rShop(){const x=porK(rx.k),f=factor(rx.v,x);let n=0;x.ing.filter(g=>!g.bas).map(compra).forEach(g=>{const id=('c_'+rk(x)).slice(0,38)+'_'+g.k.slice(0,40),t=comprar({...g,q:g.q*f}),y=S.shop[id];if(y&&!y.done&&y.t==t)return;n++;put('shop',id,{t,cat:GON[g.g],done:false})});toast(n?(n==1?'1 cosa':n+' cosas')+' en la lista de compras':'Ya estaba en la lista de compras')},
 rOtra(){const k=rx.d,v=S.menu[k]||{},x=recOf(v);form(long(k),[{n:'dish',l:'Nombre de la cena',v:x?'':v.dish,req:1,x:'maxlength="50" autocomplete="off"'},{n:'ing',l:'Ingredientes, separados por coma',v:x?'':v.ing,x:'autocomplete="off"'}],r=>{if(!r.dish)return false;put('menu',k,{...r,rid:null})})},
 rQuita(d,b){if(!b.dataset.ya){b.dataset.ya=1;b.textContent='Tocá otra vez para quitarla';return}del('menu',rx.d);$('dlg').close()},
 rNew(d){const v=d.r&&S.family[d.r]||{},id=d.r||'r_'+uid(),li=t=>String(t).split('\n').map(x=>x.replace(/\s+/g,' ').trim().slice(0,300)).filter(Boolean);form(d.r?'Editar receta':'Receta de la familia',[{n:'n',l:'Nombre',v:v.n||'',req:1,x:'maxlength="50" autocomplete="off"'},{n:'ing',l:'Ingredientes, uno por renglón',area:6,v:(v.ing||[]).join('\n'),x:'placeholder="500 g de harina&#10;2 huevos&#10;1 taza de leche&#10;sal a gusto"'},{n:'por',l:'¿Para cuántas porciones?',t:'number',v:v.por||4,req:1,x:'min="1" max="60" inputmode="numeric"'},{n:'p',l:'Pasos, uno por renglón',area:5,v:(v.p||[]).join('\n')},{n:'min',l:'Minutos, opcional',t:'number',v:v.min||'',x:'min="0" max="999" inputmode="numeric"'},{n:'em',l:'Dibujo',v:v.em||'🍽️',tira:1,opts:COMI.map(x=>[x,x,'em'])}],
