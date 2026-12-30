@@ -50,7 +50,7 @@ input,select,textarea{width:100%;min-height:46px;padding:8px 12px;border:2px sol
 <h1 id="title">Madriguera</h1><p id="hello">Abriendo la puerta…</p></div>
 <div id="earth"><div id="rooms"></div></div>
 </header>
-<p id="note" class="wrap soft" style="padding-block:10px 0" hidden></p>
+<p id="note" role="status" style="position:sticky;top:0;z-index:4;background:var(--acorn);color:#32190f;font-weight:700;padding:8px 16px;text-align:center;line-height:1.25" hidden></p>
 
 <style>
 .pl summary{cursor:pointer;display:flex;justify-content:space-between;align-items:center;min-height:32px;font-size:18px;list-style:none}.pl summary::-webkit-details-marker{display:none}.pl summary .soft::after{content:' ▾'}.pl[open] summary{margin-bottom:10px}.pl .tile:not([aria-pressed=true]){background:var(--field)}
@@ -326,7 +326,7 @@ let k=location.hash.slice(1);try{if(k)localStorage.setItem('mad-clave',k);else k
 if(k&&!location.hash)history.replaceState(null,'','#'+k);
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),base=()=>location.origin+location.pathname,enlace=x=>base()+'#'+x;
 const nuevaClave=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789',o=[];while(o.length<36)for(const b of crypto.getRandomValues(new Uint8Array(64)))if(b<224&&o.length<36)o.push(A[b%56]);return o.join('')};
-const guarda=x=>{try{localStorage.setItem('mad-clave',x)}catch{}},olvida=()=>{try{['mad-clave','mad-copia','mad-de','mad-pin','mad-notas'].forEach(x=>localStorage.removeItem(x))}catch{}};
+const guarda=x=>{try{localStorage.setItem('mad-clave',x)}catch{}},olvida=()=>{try{['mad-clave','mad-copia','mad-cola','mad-de','mad-pin','mad-notas'].forEach(x=>localStorage.removeItem(x))}catch{}};
 const rpc=async(f,b)=>{let r;try{r=await fetch(URL_+'/rest/v1/rpc/'+f,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({clave:k,...b}),signal:AbortSignal.timeout(12000)})}catch{throw{code:'unavailable'}}
  const j=await r.json().catch(()=>null);if(!r.ok)throw{sql:j?.code,dia:j?.details,code:j?.code=='28000'?'revoked':j?.code=='55000'?'borrada':r.status>=500||r.status==429?'unavailable':'invalid_argument'};return j};
 const copiar=async(t,b)=>{try{await navigator.clipboard.writeText(t);b.textContent='¡Copiado!'}catch{const n=$('lk');if(n){n.focus();n.select()}b.textContent='Mantené apretado para copiar'}setTimeout(()=>b.isConnected&&(b.textContent=b.dataset.t),2500)};
@@ -354,31 +354,41 @@ const dlg=(t,h,ok,f)=>{const d=$('dlg');d.innerHTML=`<form class="stack"><div cl
 const verEnlace=(t='Enlace de la casa')=>dlg(t,`${cajaEnlace(k)}<p class="soft">Quien lo tenga puede ver y cambiar todo. No lo pongas en grupos.</p>`);
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-m]');if(!b)return;({recuperar:()=>dlg('Recuperar la casa','<label class="lab">PIN de adultos<input id="p0" '+PIN+' required></label>',['Recuperar'],async()=>{exige(await rpc('mad_recuperar',{pin:$('p0').value}));location.reload()}),salir:()=>{olvida();location.replace(base()+'?adios')},ver:()=>verEnlace(),copiar:()=>copiar(enlace(k),b),enviar:()=>enviar(k),cerrar:()=>$('dlg').close(),
  pin:()=>cambiaPin(),
- rotar:()=>{if(pideCrear())return;let nk='';dlg('Cambiar el enlace','<p>El enlace actual deja de funcionar en todos los teléfonos. Después tenés que enviarles el nuevo. Los datos no se pierden.</p><label class="lab">PIN de adultos<input id="p0" '+PIN+' required></label>',['Crear enlace nuevo'],async()=>{nk=nk||nuevaClave();exige(await rpc('mad_rotar',{nueva:nk,pin:$('p0').value}));k=nk;guarda(k);try{localStorage.setItem('mad-de',k.slice(0,8))}catch{}history.replaceState(null,'','#'+k);verEnlace('Enlace nuevo')})},
+ rotar:()=>{if(pideCrear())return;let nk='';dlg('Cambiar el enlace','<p>El enlace actual deja de funcionar en todos los teléfonos. Después tenés que enviarles el nuevo. Los datos no se pierden.</p><label class="lab">PIN de adultos<input id="p0" '+PIN+' required></label>',['Crear enlace nuevo'],async()=>{nk=nk||nuevaClave();await vaciar();exige(await rpc('mad_rotar',{nueva:nk,pin:$('p0').value}));k=nk;guarda(k);try{localStorage.setItem('mad-de',k.slice(0,8))}catch{}history.replaceState(null,'','#'+k);verEnlace('Enlace nuevo')})},
  bajar:()=>{const a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(D,null,1)],{type:'application/json'}));a.href=u;a.download='madriguera-copia.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),5000)},
  borrar:()=>pideCrear()||dlg('Borrar la casa','<p>Deja de verse en todos los teléfonos: hijos, avances, calendario, menú y compras. Durante 7 días se puede recuperar con el enlace y el PIN. Después se elimina para siempre.</p><label class="lab">PIN de adultos<input id="p0" '+PIN+' required></label><label class="lab">Escribí BORRAR para confirmar<input id="bc" autocomplete="off" autocapitalize="characters"></label>',['Borrar todo','red'],async()=>{if($('bc').value.trim().toUpperCase()!='BORRAR')throw{msg:'Escribí la palabra BORRAR.'};exige(await rpc('mad_borrar',{pin:$('p0').value}));try{localStorage.removeItem('mad-copia')}catch{}location.reload()})})[b.dataset.m]?.()});
-const D={},L=[];try{if(localStorage.getItem('mad-de')!=k.slice(0,8)){if(localStorage.getItem('mad-de'))localStorage.removeItem('mad-copia');localStorage.setItem('mad-de',k.slice(0,8))}}catch{}
+const D={},L=[];try{if(localStorage.getItem('mad-de')!=k.slice(0,8)){if(localStorage.getItem('mad-de'))['mad-copia','mad-cola'].forEach(x=>localStorage.removeItem(x));localStorage.setItem('mad-de',k.slice(0,8))}}catch{}
 let since=null,ok=false,busy=false,seq=0;const w={};C.forEach(c=>D[c]={});
 const cache=()=>{try{localStorage.setItem('mad-copia',JSON.stringify(D))}catch{}};
 try{const o=JSON.parse(localStorage.getItem('mad-copia')||'null');if(o)C.forEach(c=>D[c]=o[c]||{})}catch{}
 const snap=c=>({docs:Object.entries(D[c]).map(([id,v])=>({id,exists:true,data:()=>v,metadata:{fromCache:!ok}})),metadata:{fromCache:!ok}});
 const emit=c=>L.filter(l=>l.c==c).forEach(l=>l.f(snap(c)));
 const put=(c,id,v)=>{if(v)D[c][id]=v;else delete D[c][id]};
+/* cola: cada cambio se anota en el teléfono antes de enviarse, y sale de la cola cuando la base lo confirma. Repetir un envío no hace daño. */
+let mem=[],guardaCola=true;const cola=()=>{if(guardaCola)try{return JSON.parse(localStorage.getItem('mad-cola')||'[]')}catch{}return mem},ponCola=l=>{mem=l;try{localStorage.setItem('mad-cola',JSON.stringify(l));guardaCola=true}catch{guardaCola=false}};
+const mezcla=(a,b)=>{const ob=x=>x&&typeof x=='object'&&!Array.isArray(x);if(!ob(a)||!ob(b))return b;const o={...a};for(const x in b)o[x]=x in a?mezcla(a[x],b[x]):b[x];return o};
+const encima=(c,id,v)=>cola().filter(x=>x.c==c&&x.i==id).reduce((a,x)=>x.d===null?null:a&&!x.r?mezcla(a,x.d):x.d,v??null);
+const anota=(c,i,d,r)=>{const l=cola(),u=l.findLastIndex(x=>x.c==c&&x.i==i),n=Math.random().toString(36).slice(2);if(u>=0&&d&&l[u].d&&!r)l[u]={...l[u],n,d:mezcla(l[u].d,d)};else l.push({n,c,i,d,r});ponCola(l)};
+const saca=n=>ponCola(cola().filter(x=>x.n!=n));
+let envio=null;const vaciar=()=>envio||(envio=(async()=>{await 0;try{for(let x;x=cola()[0];){let v;try{v=await rpc('mad_guardar',{c:x.c,i:x.i,d:x.d,reemplaza:!!x.r});if(x.d&&(!v||typeof v!='object'))throw{code:'unavailable'}}catch(e){if(/^(22|23|P0)/.test(e.sql||'')){saca(x.n);delete w[x.c+'/'+x.i];since=null;ok=false;dispatchEvent(new Event('mad-error'));continue}throw e}
+ saca(x.n);w[x.c+'/'+x.i]=++seq;put(x.c,x.i,encima(x.c,x.i,v));cache();emit(x.c)}return true}finally{envio=null}})());
+const SINRED='Sin conexión. Lo que marquen queda en este teléfono y se envía solo cuando vuelva.';
 /* consulta seguido mientras alguien la usa, y cada 25 segundos si está quieta */
 let uso=Date.now(),ult=0,fin=false;['pointerdown','keydown'].forEach(x=>addEventListener(x,()=>uso=Date.now(),true));
-async function pull(){if(busy||fin||document.hidden)return;busy=true;ult=Date.now();const s0=seq;try{const r=await rpc('mad_leer',{desde:since}),first=!ok,ch=new Set;
- if(first)C.forEach(c=>{for(const id in D[c])if(!w[c+'/'+id]&&!r.docs.some(d=>d[0]==c&&d[1]==id))delete D[c][id]});
- for(const[c,id,v]of r.docs){if(w[c+'/'+id]>s0)continue;if(JSON.stringify(D[c]?.[id])!=JSON.stringify(v??undefined)){put(c,id,v);ch.add(c)}}
- since=r.t;ok=true;if(!!r.pin!=madWeb.pin){sabe(r.pin);dispatchEvent(new Event('mad-pin'))}(first?C:[...ch]).forEach(emit);if(ch.size||first)cache();aviso('')}catch(e){if(e.code=='borrada'){fin=true;borrada(e.dia)}else if(e.code=='revoked'){fin=true;try{localStorage.removeItem('mad-copia')}catch{}aviso('Este enlace no funciona o fue cambiado. Pedile el nuevo a tu familia.')}else aviso(ok||Object.keys(D.family).length?'Sin conexión. Los cambios nuevos no se guardan hasta que vuelva.':'No se pudo conectar. Reintentando…')}busy=false}
-const borrada=dia=>{try{localStorage.removeItem('mad-copia')}catch{}const f=(dia||'').split('-').reverse().slice(0,2).map(Number).join('/');document.querySelectorAll('main>section').forEach(x=>x.hidden=x.id!='v-wiz');$('gseg').hidden=true;$('nav').hidden=true;$('rush').hidden=true;$('title').textContent='Madriguera';$('hello').textContent='';$('rooms').innerHTML='';$('dlg').close();window.madFin=true;
+async function pull(){if(busy||fin||document.hidden)return;busy=true;ult=Date.now();try{await vaciar();const s0=seq,r=await rpc('mad_leer',{desde:since}),first=!ok,ch=new Set;if(!Array.isArray(r?.docs))throw{code:'unavailable'};const cc=new Set(cola().map(x=>x.c+'/'+x.i));
+ if(first)C.forEach(c=>{for(const id in D[c])if(!w[c+'/'+id]&&!cc.has(c+'/'+id)&&!r.docs.some(d=>d[0]==c&&d[1]==id))delete D[c][id]});
+ for(const[c,id,v0]of r.docs){if(w[c+'/'+id]>s0)continue;const v=encima(c,id,v0);if(JSON.stringify(D[c]?.[id])!=JSON.stringify(v??undefined)){put(c,id,v);ch.add(c)}}
+ since=r.t;ok=true;if(!!r.pin!=madWeb.pin){sabe(r.pin);dispatchEvent(new Event('mad-pin'))}(first?C:[...ch]).forEach(emit);if(ch.size||first)cache();aviso('')}catch(e){if(e.code=='borrada'){fin=true;borrada(e.dia)}else if(e.code=='revoked'){fin=true;try{['mad-copia','mad-cola'].forEach(x=>localStorage.removeItem(x))}catch{}aviso('Este enlace no funciona o fue cambiado. Pedile el nuevo a tu familia.')}else aviso(ok||Object.keys(D.family).length?SINRED:'No se pudo conectar. Reintentando…')}busy=false}
+const borrada=dia=>{try{['mad-copia','mad-cola'].forEach(x=>localStorage.removeItem(x))}catch{}const f=(dia||'').split('-').reverse().slice(0,2).map(Number).join('/');document.querySelectorAll('main>section').forEach(x=>x.hidden=x.id!='v-wiz');$('gseg').hidden=true;$('nav').hidden=true;$('rush').hidden=true;$('title').textContent='Madriguera';$('hello').textContent='';$('rooms').innerHTML='';$('dlg').close();window.madFin=true;
  $('v-wiz').innerHTML=`<div class="stack" style="max-width:640px;margin:auto"><h2>Esta casa fue borrada</h2><p>Los datos se eliminan para siempre el ${esc(f)}. Hasta ese día la pueden recuperar con el PIN de adultos.</p><button class="btn" data-m="recuperar">Recuperar la casa</button><button class="btn alt" data-m="salir">Olvidarla en este teléfono</button></div>`};
 let dicho='';const aviso=t=>{if(t==dicho)return;dicho=t;const n=document.getElementById('note');if(n){n.textContent=t;n.hidden=!t}};
-const save=async(c,id,d,rep)=>{const r=await rpc('mad_guardar',{c,i:id,d,reemplaza:!!rep});w[c+'/'+id]=++seq;put(c,id,r);cache();emit(c)};
+const save=async(c,id,d,rep)=>{if(fin)throw{code:'revoked'};anota(c,id,d,rep);w[c+'/'+id]=++seq;put(c,id,d===null?null:D[c][id]&&!rep?mezcla(D[c][id],d):d);cache();emit(c);vaciar().then(()=>dicho==SINRED&&pull(),e=>e.code=='unavailable'?aviso(SINRED):pull())};
 const db={doc:p=>{const[c,id]=p.split('/');return{set:v=>save(c,id,v),update:v=>save(c,id,v),delete:()=>save(c,id,null)}},collection:c=>({onSnapshot(f){L.push({c,f});if(ok||Object.keys(D[c]).length)setTimeout(()=>f(snap(c)))}})};
 /* Si hay una versión nueva publicada, recarga sola cuando nadie está usando un formulario. */
-const V='3769937c7d';let vt=0;const nueva=async()=>{if(document.hidden||Date.now()-vt<6e4)return;vt=Date.now();try{const h=await(await fetch(location.pathname,{cache:'no-store'})).text(),v=(h.match(/const V='([0-9a-f]{10})'/)||[])[1];if(!v||v==V||sessionStorage.getItem('mad-v')==v)return;const ir=()=>{if(document.querySelector('dialog[open]')||/INPUT|SELECT/.test(document.activeElement?.tagName)||!document.getElementById('rush')?.hidden||!document.getElementById('v-wiz')?.hidden)return setTimeout(ir,5000);sessionStorage.setItem('mad-v',v);location.reload()};ir()}catch{}};
+const V='dfbc7cb00e';let vt=0;const nueva=async()=>{if(document.hidden||Date.now()-vt<6e4)return;vt=Date.now();try{const h=await(await fetch(location.pathname,{cache:'no-store'})).text(),v=(h.match(/const V='([0-9a-f]{10})'/)||[])[1];if(!v||v==V||sessionStorage.getItem('mad-v')==v)return;const ir=()=>{if(document.querySelector('dialog[open]')||/INPUT|SELECT/.test(document.activeElement?.tagName)||!document.getElementById('rush')?.hidden||!document.getElementById('v-wiz')?.hidden)return setTimeout(ir,5000);sessionStorage.setItem('mad-v',v);location.reload()};ir()}catch{}};
 document.addEventListener('visibilitychange',nueva);setInterval(nueva,3e5);setTimeout(nueva,3000);
 setInterval(()=>{if(Date.now()-ult>=(Date.now()-uso<9e4?4500:25000))pull()},1500);document.addEventListener('visibilitychange',pull);addEventListener('online',pull);addEventListener('DOMContentLoaded',pull);
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 window.claude={use:async n=>n=='db'?db:null};
 })();
 </script>
@@ -694,7 +704,7 @@ function drawRush(){$('rush').hidden=!rush;if(!rush)return;const s=Math.max(0,Ma
 function rushDone(){$('runner').innerHTML='';const hizo=rush.hizo,had=dayRec('team',today()).r;rush=null;if(!hizo){toast('Listo. La próxima, marquen lo que hicieron.');draw();return}confetti(60);ding(523,659,784,1046);if(!had)putDay('team',today(),{r:1});toast(had?'¡Buen equipo! El frasco ya sumó por hoy.':'¡Buen equipo! +2 al frasco');draw()}
 setInterval(()=>{if(rush)drawRush();if(today()!=last){if(day==last)day=today();last=today();draw()}},1000);
 /* ---------- acciones ---------- */
-const conPin=()=>window.madWeb?madWeb.pin:!!F().pin;addEventListener('mad-pin',()=>draw());const puede=()=>atras||day>=add(today(),-1);
+const conPin=()=>window.madWeb?madWeb.pin:!!F().pin;addEventListener('mad-pin',()=>draw());addEventListener('mad-error',()=>toast('Un cambio no se pudo guardar. Revisalo.'));const puede=()=>atras||day>=add(today(),-1);
 const A={
 viejos(){atras=true;tab='hoy';am=null;draw();scrollTo(0,0);toast('Usá la flecha para ir a días anteriores')},
 pausaK(d){const p=!S.kids[d.k].pausa;put('kids',d.k,{pausa:p});toast(kn(d.k)+(p?' descansa':' vuelve a jugar'))},
@@ -757,7 +767,7 @@ function local(){mode='local';try{const o=JSON.parse(localStorage.getItem('madri
 async function boot(st){if(st?.tab&&st.tab!='adultos')tab=st.tab;if(st?.wiz){wiz=st.wiz;drawWiz()}if(st?.rush)rush=st.rush;if(st?.shop)$('shopi').value=st.shop;
  if(!window.claude?.use)return local();
  claude.use('sample').then(x=>{sample=x;$('aib').hidden=!x}).catch(()=>{});
- const slow=setTimeout(()=>note('Está demorando en conectar. Puede que veas datos viejos.'),10000);
+ const slow=setTimeout(()=>$('note').hidden&&note('Está demorando en conectar. Puede que veas datos viejos.'),10000);
  try{db=await claude.use('db')}catch{db=null}if(!db){clearTimeout(slow);return local()}
  mode='db';COLS.forEach(c=>db.collection(c).onSnapshot(s=>{raw[c]={};s.docs.forEach(d=>{raw[c][d.id]=d.data();known.add(c+'/'+d.id)});if(!s.metadata.fromCache){ready[c]=1;if(COLS.every(x=>ready[x])){clearTimeout(slow);note('')}}rebuild(c);draw()},()=>{clearTimeout(slow);note('Se perdió la conexión con los datos. Cerrá y volvé a abrir la app.')}))}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({tab,wiz:F()?.ok?null:wiz,rush,shop:$('shopi').value}));
